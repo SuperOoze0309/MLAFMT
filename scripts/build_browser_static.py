@@ -36,6 +36,7 @@ from pathlib import Path, PurePosixPath
 
 from prepare_office_runtime import prepare as prepare_office_runtime
 from prepare_icml_runtime import make_bundle as prepare_icml_bundle
+from prepare_ocr_runtime import prepare as prepare_ocr_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 BROWSER = ROOT / "browser"
@@ -54,8 +55,8 @@ STATIC_ASSETS = (
     "update-notice.js", "citation-library.js", "citation-import.js", "citation-lookup.js",
     "citation-doi-batch.js", "citation-export.js", "citation-engine.js",
     "citation-assistant.js", "citation-assistant.css",
-    "local-office.js", "batch-converter.js", "document-converter.js", "document-converter.css",
-    "converter-page.js", "converter-page.css",
+    "local-office.js", "local-ocr.js", "batch-converter.js", "document-converter.js", "document-converter.css",
+    "converter-page.js", "converter-page.css", "bae-lab.js", "bae-lab.css",
 )
 MAX_FILE_SIZE = 20 * 1024 * 1024
 MAX_DOCX_EXPANDED = 80 * 1024 * 1024
@@ -411,6 +412,8 @@ def write_headers(out: Path) -> None:
   Cache-Control: public, max-age=31536000, immutable
 /runtime/icml/*
   Cache-Control: public, max-age=31536000, immutable
+/runtime/ocr/*
+  Cache-Control: public, max-age=0, must-revalidate
 /runtime/office/zeta-*
   Cache-Control: public, max-age=31536000, immutable
 /runtime/office/runtime.json
@@ -447,6 +450,7 @@ def precache_paths(entries: list[dict]) -> list[str]:
         if entry["path"].startswith(prefixes)
         and not entry["path"].startswith("runtime/office/")
         and not entry["path"].startswith("runtime/icml/")
+        and not entry["path"].startswith("runtime/ocr/")
     )
 
 
@@ -509,6 +513,9 @@ def build(
 
     for name in STATIC_ASSETS:
         shutil.copyfile(ROOT / "static" / name, out / "static" / name)
+    # OCR engine and models are on the same origin and are fetched only after
+    # explicit user selection. Only their small pinned catalog is app-shell data.
+    ocr_runtime = prepare_ocr_runtime(out, refresh=refresh)
     # Citation styles, locale, original processor source and license notices
     # are served locally with the application, including its offline cache.
     shutil.copytree(ROOT / "static" / "vendor" / "citations", out / "static" / "vendor" / "citations")
@@ -550,6 +557,9 @@ def build(
         wheels.append((wheel["file"], wheel_path))
 
     collect_licenses(out, catalog, wheels, version)
+    with (out / "THIRD-PARTY-NOTICES.txt").open("a", encoding="utf-8") as notice:
+        notice.write("\n" + "=" * 78 + "\nBrowser OCR and PDF rendering\n" + "=" * 78 + "\n\n")
+        notice.write((out / "licenses" / "ocr" / "README.txt").read_text(encoding="utf-8"))
     # The large office engine is integrity-pinned and hosted alongside the app.
     # It is loaded only after an explicit conversion, never in the app precache.
     office_runtime = prepare_office_runtime(out, refresh=refresh)
@@ -644,6 +654,13 @@ def build(
             "loaded_on_explicit_conversion_only": True,
             "precache": False,
             "license_and_source_inventory": "licenses/office/SOURCE-INVENTORY.json",
+        },
+        "ocr_runtime": {
+            "catalog": "static/ocr-catalog.js",
+            "assets": len(ocr_runtime["assets"]),
+            "loaded_on_explicit_request_only": True,
+            "precache": False,
+            "license_inventory": "licenses/ocr/README.txt",
         },
         "offline": {
             "service_worker": bool(offline),

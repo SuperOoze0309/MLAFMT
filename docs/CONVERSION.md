@@ -3,10 +3,32 @@
 The deployed website provides a separate PDF / DOCX / DOC conversion
 page, `converter.html`, linked from the paper formatter's top navigation.
 It does not apply an MLA/APA template, edit your original file, or replace the
-paper formatter's current result. The v2.15.0 website adds sequential batch
-conversion and local ZIP download; existing native installers remain v2.5.0.
+paper formatter's current result. The website supports sequential batch
+conversion, local ZIP download and optional OCR for scanned PDF pages.
+Existing native installers are v2.5.0.
 
 ## 中文
+
+### 扫描页本地识别
+
+PDF 转 Word 时可以启用本地 OCR。选择 PDF 和 Word 目标格式后，
+勾选“识别扫描页中的文字”，再选择英文、简体中文或中英混合并开始转换。
+文字可提取的页面继续使用已有的文字重建流程；没有可提取文字的页面尝试
+识别，并将结果写入可编辑的 Word。批量任务也可启用，逐个文件处理。
+
+PDF 渲染、识别引擎和所选语言数据只在启用后按需下载，文稿内容不上传。
+识别组件与语言数据将尝试在浏览器中缓存，清除缓存或浏览器拒绝保存时需要
+重新下载。首次下载和识别需要时间及内存；离线使用取决于所需资源是否已
+完整缓存。OCR 文字可能有错误，扫描图片也可能被保留在识别文字之后，
+导致内容重复或增页；复杂版式、表格、公式、阅读顺序和文字都要人工核对。
+
+识别界面列明开源项目和作者：[Tesseract.js](https://github.com/naptha/tesseract.js)
+源码署名 Kevin Kwok、Guillermo Webster、Jerome Wu 及贡献者，底层使用
+[Tesseract OCR](https://github.com/tesseract-ocr/tesseract)，PDF 页面由
+[Mozilla PDF.js](https://github.com/mozilla/pdf.js) 及其贡献者的项目渲染。
+项目及语言数据的完整许可与来源随构建一起提供。
+
+### 已发布的转换功能
 
 独立转换页支持一次选择多个文件，统一选择目标格式后依次转换。
 每个文件分别显示状态、错误和转换提醒；与目标格式相同的文件会跳过。
@@ -35,7 +57,7 @@ Word 格式转换使用真正的 LibreOffice WebAssembly 引擎，不是修改�
 
 **PDF 转 Word 重建可编辑文字。** 提取出的文字可编辑，插入原 PDF 页间
 分隔；原有栏位、表格结构、字体和复杂版式不会还原。扫描 PDF 没有可提取
-的文字时提示需要 OCR；当前不包含 OCR。
+的文字时可启用上文的本地 OCR。
 部分无文字页面可能保留图片或留下空白页，并给出提醒。加密 PDF 不尝试解密。
 
 **v2.12.0** 尝试保留符合条件的 JPEG 和 8 位 RGB／灰度
@@ -59,6 +81,32 @@ PDF 文字重建需要 pypdf，Word 格式转换还需要在本机安装 LibreOf
 明确提示，不会改用云服务。现有 v2.5.0 安装包不含这个入口。
 
 ## English
+
+### Local OCR for scanned pages
+
+PDF-to-Word conversion supports optional local OCR.
+After choosing a PDF and a Word output format, enable OCR and choose English,
+Simplified Chinese, or both. Pages with extractable text use the existing
+reconstruction path; pages without extractable text are sent to local OCR and
+the recognized text is added to the editable Word result. Batch conversions
+run sequentially. The checkbox controls whether OCR runs.
+
+PDF rendering, recognition components and selected language data download
+on demand only when enabled. Documents are not uploaded. The browser attempts
+to cache these resources; clearing or rejecting the cache requires another
+download, and offline use depends on a complete cache. The first run requires
+time and memory. OCR text may be wrong; scanned images may also be retained
+after the recognized text, duplicating content or adding pages. Review the text,
+reading order, formulas, tables and layout.
+
+The interface credits [Tesseract.js](https://github.com/naptha/tesseract.js),
+whose source names Kevin Kwok, Guillermo Webster, Jerome Wu and contributors;
+the underlying [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
+project; and [Mozilla PDF.js](https://github.com/mozilla/pdf.js) and its
+contributors. Full license and source notices for the projects and language
+data accompany the build.
+
+### Released converter
 
 The standalone converter supports selecting up to 20 files and converting
 them sequentially to one output format. Each item shows its own status, error
@@ -98,9 +146,8 @@ visibility semantic; the result may reveal image content hidden or cropped in
 the original, so compare it before sharing. JPEG checks inspect some structure
 and the end marker but cannot guarantee detection of internal corruption.
 Images may be scaled and original positions are not restored. Tables and complex
-layouts are still not reconstructed. There is no
-OCR: image-only documents are rejected with an actionable message. Pages without
-extractable text are disclosed. Encrypted PDFs are rejected.
+layouts are still not reconstructed. Enable local OCR for image-only documents.
+Pages without extractable text are disclosed. Encrypted PDFs are rejected.
 Word layouts can also change because of font substitution and legacy DOC
 feature limits. Always review the result.
 

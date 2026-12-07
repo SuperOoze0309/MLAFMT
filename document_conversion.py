@@ -430,8 +430,8 @@ def _page_pdf_images(page, reader, budget, cancel_event):
         return [], True
 
 
-def pdf_to_docx(data, *, cancel_event=None):
-    """Reconstruct PDF text and supported images, without OCR or layout claims.
+def pdf_to_docx(data, *, cancel_event=None, ocr_pages=None):
+    """Reconstruct PDF text and supported images, optionally using local OCR text.
 
     This path uses no filesystem, subprocess, HTTP client or platform-specific
     dependency, so it is also suitable for the browser's existing Pyodide worker.
@@ -452,6 +452,17 @@ def pdf_to_docx(data, *, cancel_event=None):
         page_count = len(reader.pages)
         if not 1 <= page_count <= MAX_PDF_PAGES:
             raise ConversionError("pdf_page_limit")
+        if ocr_pages is not None:
+            if not isinstance(ocr_pages, dict) or len(ocr_pages) > page_count:
+                raise ConversionError("invalid_options")
+            ocr_size = 0
+            for key, value in ocr_pages.items():
+                if (not isinstance(key, str) or not re.fullmatch(r"[1-9][0-9]{0,2}", key)
+                        or int(key) > page_count or not isinstance(value, str)):
+                    raise ConversionError("invalid_options")
+                ocr_size += len(value)
+                if ocr_size > MAX_PDF_TEXT:
+                    raise ConversionError("pdf_content_limit")
         document = Document()
         section = document.sections[0]
         section.page_width = Inches(8.5)
@@ -474,6 +485,14 @@ def pdf_to_docx(data, *, cancel_event=None):
             text = page.extract_text() or ""
             text = text.replace("\r\n", "\n").replace("\r", "\n")
             text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
+            if not text.strip() and ocr_pages is not None:
+                scanned = ocr_pages.get(str(index + 1), "")
+                scanned = scanned.replace("\r\n", "\n").replace("\r", "\n")
+                scanned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", "", scanned)
+                if scanned.strip():
+                    text = scanned
+                    if "pdf_ocr_reconstructed" not in warnings:
+                        warnings.append("pdf_ocr_reconstructed")
             total_chars += len(text)
             if total_chars > MAX_PDF_TEXT:
                 raise ConversionError("pdf_content_limit")
@@ -653,7 +672,7 @@ def _office_convert(data, source, target, executable, directory, deadline, cance
 
 
 def convert_document(data, filename, target_format, *, timeout=120, soffice=None,
-                     temp_root=None, cancel_event=None):
+                     temp_root=None, cancel_event=None, ocr_pages=None):
     """Convert one local document. Source bytes and files are never overwritten."""
     _cancelled(cancel_event)
     if (not isinstance(filename, str) or not filename or len(filename) > 1000 or
@@ -674,7 +693,7 @@ def convert_document(data, filename, target_format, *, timeout=120, soffice=None
     warnings = ()
     deadline = time.monotonic() + timeout
     if source == "pdf":
-        data, warnings = pdf_to_docx(data, cancel_event=cancel_event)
+        data, warnings = pdf_to_docx(data, cancel_event=cancel_event, ocr_pages=ocr_pages)
         if target_format == "docx":
             return ConversionResult(data, output_name, MIME_TYPES[target_format], warnings,
                                     source, target_format, "pypdf")

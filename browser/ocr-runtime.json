@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "filename": "pdfjs-dist-4.10.38.tgz",
+      "url": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-4.10.38.tgz",
+      "sha512_base64": "/Y3fcFrXEAsMjJXeL9J8+ZG9U01LbuWaYypvDW2ycW1jL269L3js3DVBjDJ0Up9Np1uqDXsDrRihHANhZOlwdQ==",
+      "members": [
+        {
+          "member": "package/build/pdf.mjs",
+          "path": "pdfjs/pdf.mjs",
+          "size": 658371,
+          "sha256": "a209a2124baa35cbb9015b809926f1bcec9dd1c247296290e205dd9d76cb9128"
+        },
+        {
+          "member": "package/build/pdf.worker.mjs",
+          "path": "pdfjs/pdf.worker.mjs",
+          "size": 2209730,
+          "sha256": "7c237f83fa56bce645d8af51d183c9c56ba7b2d2928ff42754dc7020bea36323"
+        },
+        {
+          "member": "package/LICENSE",
+          "path": "@license/PDFJS-LICENSE.txt",
+          "size": 10174,
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        }
+      ]
+    },
+    {
+      "filename": "tesseract.js-6.0.1.tgz",
+      "url": "https://registry.npmjs.org/tesseract.js/-/tesseract.js-6.0.1.tgz",
+      "sha512_base64": "/sPvMvrCtgxnNRCjbTYbr7BRu0yfWDsMZQ2a/T5aN/L1t8wUQN6tTWv6p6FwzpoEBA0jrN2UD2SX4QQFRdoDbA==",
+      "members": [
+        {
+          "member": "package/dist/tesseract.min.js",
+          "path": "tesseract/tesseract.min.js",
+          "size": 62961,
+          "sha256": "10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b"
+        },
+        {
+          "member": "package/dist/worker.min.js",
+          "path": "tesseract/worker.min.js",
+          "size": 111162,
+          "sha256": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842"
+        },
+        {
+          "member": "package/LICENSE.md",
+          "path": "@license/TESSERACT-JS-LICENSE.txt",
+          "size": 11357,
+          "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+        },
+        {
+          "member": "package/dist/tesseract.min.js.LICENSE.txt",
+          "path": "@license/tesseract.min.js.LICENSE.txt",
+          "size": 149,
+          "sha256": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2"
+        },
+        {
+          "member": "package/dist/worker.min.js.LICENSE.txt",
+          "path": "@license/worker.min.js.LICENSE.txt",
+          "size": 466,
+          "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
+        }
+      ]
+    },
+    {
+      "filename": "tesseract.js-core-6.0.0.tgz",
+      "url": "https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-6.0.0.tgz",
+      "sha512_base64": "1Qncm/9oKM7xgrQXZXNB+NRh19qiXGhxlrR8EwFbK5SaUbPZnS5OMtP/ghtqfd23hsr1ZvZbZjeuAGcMxd/ooA==",
+      "members": [
+        {
+          "member": "package/tesseract-core-lstm.wasm.js",
+          "path": "core/tesseract-core-lstm.wasm.js",
+          "size": 3954181,
+          "sha256": "775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687"
+        },
+        {
+          "member": "package/LICENSE",
+          "path": "@license/TESSERACT-CORE-LICENSE.txt",
+          "size": 11358,
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+        }
+      ]
+    },
+    {
+      "filename": "eng-1.0.0.tgz",
+      "url": "https://registry.npmjs.org/@tesseract.js-data/eng/-/eng-1.0.0.tgz",
+      "sha512_base64": "mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==",
+      "members": [
+        {
+          "member": "package/4.0.0_best_int/eng.traineddata.gz",
+          "path": "lang/eng.traineddata.gz",
+          "size": 2952873,
+          "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+        },
+        {
+          "member": "package/package.json",
+          "path": "@license/ENG-PACKAGE.json",
+          "size": 530,
+          "sha256": "b603509212196b5d09e10519bf252c1e344b79704d065e0d62886846f8554c80"
+        }
+      ]
+    },
+    {
+      "filename": "chi_sim-1.0.0.tgz",
+      "url": "https://registry.npmjs.org/@tesseract.js-data/chi_sim/-/chi_sim-1.0.0.tgz",
+      "sha512_base64": "iuErURkPbECDUazgsLn/r3c+tU2y5o5S/w14d0A/YiagfsjYyZKgTo75RUpsGJ311qtu0dIX4hqnXAAjmqf2CA==",
+      "members": [
+        {
+          "member": "package/4.0.0_best_int/chi_sim.traineddata.gz",
+          "path": "lang/chi_sim.traineddata.gz",
+          "size": 1718768,
+          "sha256": "b8a23f10c7de500891eb458a8adc9cc58ab7f242f08b7d149f5e9aea4ad5db7c"
+        },
+        {
+          "member": "package/package.json",
+          "path": "@license/CHI-SIM-PACKAGE.json",
+          "size": 534,
+          "sha256": "cc520ba9b3ced7b1fb69d7d4c0cea43b3dc9eb5e0814662e9be028c8a5cc36c6"
+        }
+      ]
+    }
+  ]
+}

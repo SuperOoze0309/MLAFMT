@@ -42,6 +42,11 @@
 .fc-converter .fc-converter-button:disabled { opacity: .55; cursor: default; }
 .fc-converter .fc-converter-clear { font-weight: 500; }
 .fc-converter-note { margin: 14px 0; font-size: 12px; color: var(--muted, #566b73); overflow-wrap: anywhere; }
+.fc-converter-ocr { margin: 18px 0 0; padding: 15px 16px; border: 1px solid var(--line, #dce5e3); border-radius: 12px; }
+.fc-converter-ocr-enable { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-size: 13px; font-weight: 650; }
+.fc-converter .fc-converter-ocr-language { max-width: 260px; }
+.fc-converter-ocr-credits { margin: 10px 0 0; color: var(--muted, #566b73); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.fc-converter-ocr-credits a { color: var(--accent-dark, #1c5268); }
 .fc-converter-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
 .fc-converter-status { margin: 16px 0 0; font-size: 13px; color: var(--accent-dark, #1c5268); overflow-wrap: anywhere; }
 .fc-converter .fc-converter-error { color: var(--error, #af3c49); }

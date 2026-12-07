@@ -225,6 +225,14 @@ check('Real language click/render/preview paths preserve user text and literal d
   assert.ok(h.writes.every((key) => key === 'mlafmt.lang'), 'Language switch wrote non-language user settings');
 });
 
+check('Language controls update the BAE interface', () => {
+  const h = renderingHarness();
+  const observed = [];
+  h.context.window = {FormCapyBAELab: {render: value => observed.push(value)}};
+  for (const lang of ['zh', 'en', 'es']) h.nodes.get(`lang-${lang}`).trigger('click');
+  assert.deepEqual(observed, ['zh', 'en', 'es']);
+});
+
 check('Personal template names matching built-ins stay literal in every language', () => {
   const h = renderingHarness();
   for (const lang of ['es', 'zh', 'en']) {
@@ -234,7 +242,7 @@ check('Personal template names matching built-ins stay literal in every language
   }
 });
 
-check('ICML selection shows source requirements and preserves user fields', () => {
+check('ICML selection describes the source project and preserves user fields', () => {
   const h = renderingHarness();
   h.nodes.get('format-id').value = 'icml';
   for (const lang of ['zh', 'en', 'es']) {
@@ -246,11 +254,9 @@ check('ICML selection shows source requirements and preserves user fields', () =
     assert.equal(h.nodes.get('name-field').hidden, true);
     assert.equal(h.nodes.get('adv-open').hidden, true);
     assert.ok(h.nodes.get('format-note').textContent.includes('2026'));
-    assert.match(h.nodes.get('icml-preview').textContent, /PDF/);
-    const privacy = {zh:/标题.*正文/, en:/title, body/i, es:/título, el texto/i}[lang];
-    const skipped = {zh:/文本框.*脚注.*尾注/, en:/text boxes, footnotes, endnotes/i, es:/cuadros de texto, notas al pie, notas finales/i}[lang];
-    assert.match(h.nodes.get('format-note').textContent, privacy);
-    assert.match(h.nodes.get('icml-preview').textContent, skipped);
+    assert.match(h.nodes.get('icml-preview').textContent, /LaTeX/i);
+    assert.match(h.nodes.get('icml-preview').textContent, /ZIP/i);
+    assert.match(h.nodes.get('icml-preview').textContent, /2026/);
     for (const [id, value] of Object.entries(h.userValues)) assert.equal(h.nodes.get(id).value, value);
   }
   h.nodes.get('format-id').value = 'mla';

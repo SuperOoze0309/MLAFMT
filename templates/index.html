@@ -10,6 +10,7 @@
     <meta name="formcapy-version" content="{{ version }}" />
     <meta name="formcapy-offline" content="false" />
     <link rel="stylesheet" href="static/citation-assistant.css" />
+    <link rel="stylesheet" href="static/bae-lab.css" />
     <title>FormCapy · Paper Formatter</title>
     <link rel="icon" type="image/png" sizes="64x64" href="static/capybara-64.png" />
     <style>
@@ -1693,8 +1694,7 @@
               </div>
             </div>
             <p class="disclaimer" id="paper-disclaimer" data-t="disclaimer">
-              Choose a template to create a Word file, then review its layout and citations.
-              Add images from TXT/MD separately.
+              Choose a template and create a formatted Word document.
             </p>
           </aside>
         </div>
@@ -1712,6 +1712,28 @@
           <a href="THIRD-PARTY-NOTICES.txt" data-t="third_party_notices">Third-party licenses</a>
         </p>
       </footer>
+      <details class="bae-lab" id="bae-lab" lang="en" hidden>
+        <summary data-bae-title>English → BAE</summary>
+        <div class="bae-panel">
+          <p data-bae-intro>Convert English sentences using supported Black American English patterns. Your text stays in this browser.</p>
+          <form>
+            <label for="bae-input" data-bae-label>English sentence</label>
+            <textarea id="bae-input" maxlength="240"></textarea>
+            <button type="submit" data-bae-submit>Convert to BAE</button>
+          </form>
+          <div role="status">
+            <span data-bae-result-title hidden>Result</span>
+            <output for="bae-input" data-bae-output lang="en" hidden></output>
+            <span data-bae-note></span>
+          </div>
+          <p class="bae-sources"><span data-bae-source-intro>Read more: </span><a data-bae-source="habitual" href="https://ygdp.yale.edu/phenomena/invariant-be">Habitual be</a>,
+            <a data-bae-source="bin" href="https://ygdp.yale.edu/phenomena/stressed-bin-been">stressed BIN</a>,
+            <a data-bae-source="negative" href="https://ygdp.yale.edu/phenomena/negative-concord">negative concord</a>,
+            <a data-bae-source="finna" href="https://ygdp.yale.edu/phenomena/fixin-to">finna</a>,
+            <a data-bae-source="done" href="https://ygdp.yale.edu/phenomena/perfective-done">perfective done</a>,
+            <a data-bae-source="copula" href="https://ygdp.yale.edu/phenomena/null-copula">null copula</a>.</p>
+        </div>
+      </details>
     </div>
     <dialog id="adv" aria-labelledby="adv-title">
       <div class="dialog-content">
@@ -1849,6 +1871,7 @@
     <script src="static/template-share.js"></script>
     <script src="static/template-sharing-ui.js"></script>
     <script src="static/update-notice.js"></script>
+    <script src="static/bae-lab.js"></script>
     <script src="static/citation-library.js"></script>
     <script src="static/citation-import.js"></script>
     <script src="static/citation-lookup.js"></script>
@@ -1941,7 +1964,7 @@
           spec_cited: "有序的参考文献",
           spec_cited_sub: "另起一页 · 悬挂缩进",
           disclaimer:
-            "选择模板生成 Word，完成后核对版式和引用。TXT/MD 中的图片需另行添加。",
+            "选择模板，生成排版好的 Word 文档。",
           footer: "为每一段认真写下的文字。",
           ready: "填写姓名与标题，添加草稿，就可以开始了。",
           file_ready: (f, size) => `已选择 ${f} · ${size}`,
@@ -2064,7 +2087,7 @@
           spec_cited: "Works Cited, sorted",
           spec_cited_sub: "New page · hanging indents",
           disclaimer:
-            "Choose a template to create a Word file, then review its layout and citations. Add images from TXT/MD separately.",
+            "Choose a template and create a formatted Word document.",
           footer: "Made for the words that matter.",
           ready: "Enter your name and title, add a draft, and you're ready.",
           file_ready: (f, size) => `Selected ${f} · ${size}`,
@@ -2191,7 +2214,7 @@
         warning_headings: (count) => `${count} 个第 4 级及更深标题保留为普通文字，请检查标题层级。`,
         warning_reference_sort: "参考文献中有保留原格式的段落或对象，仅对连续的普通条目排序。请手动核对参考文献顺序。",
         result_retained: (paragraphs, images, tables) => `保留原格式 ${paragraphs} 段 · 正文图片 ${images} 项 · 表格 ${tables} 个`,
-        disclaimer: "选择模板生成 Word，完成后核对版式和引用。TXT/MD 中的图片需另行添加。",
+        disclaimer: "选择模板，生成排版好的 Word 文档。",
       });
       Object.assign(T.en, {
         mascot_alt: "FormCapy capybara mascot",
@@ -2266,7 +2289,7 @@
         warning_headings: (count) => `${count} headings at level 4 or deeper were kept as ordinary text. Check their heading levels.`,
         warning_reference_sort: "References contain preserved paragraphs or objects, so only consecutive ordinary entries were sorted. Check the reference order manually.",
         result_retained: (paragraphs, images, tables) => `${paragraphs} paragraphs kept unchanged · ${images} body images · ${tables} tables retained`,
-        disclaimer: "Choose a template to create a Word file, then review its layout and citations. Add images from TXT/MD separately.",
+        disclaimer: "Choose a template and create a formatted Word document.",
       });
       Object.assign(T.zh, {
         format_custom: "中文预设 / 自定义模板", template_details: "选择预设或定制模板",
@@ -2396,7 +2419,7 @@
         spec_header_sub: "Apellido y número de página automático",
         spec_cited: "Works Cited, ordenado",
         spec_cited_sub: "Página nueva · sangría francesa",
-        disclaimer: "Elige una plantilla para crear un Word y revisa el diseño y las citas. Añade por separado las imágenes de TXT/MD.",
+        disclaimer: "Elige una plantilla y crea un documento Word con formato.",
         footer: "Hecho para las palabras que importan.",
         ready: "Escribe tu nombre y el título, añade un borrador y estarás listo.",
         file_ready: (f, size) => `Seleccionado ${f} · ${size}`,
@@ -2511,7 +2534,7 @@
         warning_headings: (count) => `${count} títulos de nivel 4 o superior se conservaron como texto normal. Revisa sus niveles.`,
         warning_reference_sort: "Las referencias contienen párrafos u objetos con formato conservado, así que solo se ordenaron las entradas normales consecutivas. Revisa manualmente el orden.",
         result_retained: (paragraphs, images, tables) => `${paragraphs} ${paragraphs === 1 ? "párrafo sin cambios" : "párrafos sin cambios"} · ${images} ${images === 1 ? "imagen del cuerpo" : "imágenes del cuerpo"} · ${tables} ${tables === 1 ? "tabla conservada" : "tablas conservadas"}`,
-        disclaimer: "Elige una plantilla para crear un Word y revisa el diseño y las citas. Añade por separado las imágenes de TXT/MD.",
+        disclaimer: "Elige una plantilla y crea un documento Word con formato.",
       });
       Object.assign(T.es, {
         format_custom: "Preajustes chinos / Plantilla personalizada", template_details: "Elegir un preajuste o personalizar una plantilla",
@@ -2541,39 +2564,39 @@
       });
       Object.assign(T.zh, {
         format_icml: "ICML 2026 · LaTeX",
-        format_note_icml: "生成匿名审稿用 LaTeX 源文件 ZIP，首次生成时按需下载并校验官方 2026 样式；成功缓存后可离线使用。标题、正文、参考文献及文件元数据中的身份信息须自行核对。",
-        icml_preview_title: "ICML LaTeX 源文件", icml_preview: "下载包包含可编辑的 LaTeX 和使用说明，不是已排版的 PDF。正文按文本重建，不自动识别摘要或引用；图片、表格、公式、分页、文本框、脚注、尾注及复杂格式需人工处理。中文等非 ASCII 文字未必能正确显示，须配置合适的 TeX 引擎和字体，并逐字检查生成的 PDF。请核对目标年份要求与匿名信息。", icml_official_link: "下载 ICML 官方 2026 样式 ZIP（新标签页）",
+        format_note_icml: "生成 ICML 2026 LaTeX 工程，自动加入官方样式；样式缓存后可离线使用。",
+        icml_preview_title: "ICML LaTeX 源文件", icml_preview: "生成包含可编辑 LaTeX 源文件、ICML 2026 官方样式和使用说明的 ZIP，可在 LaTeX 环境中继续编辑和编译。", icml_official_link: "下载 ICML 官方 2026 样式 ZIP（新标签页）",
         icml_convert: "生成 LaTeX 源文件", icml_blank: "生成空白 LaTeX 模板", icml_download: "下载 LaTeX ZIP",
         icml_details: (size) => `LaTeX ZIP · ${size}`, icml_working: "正在本地生成 LaTeX 源文件…",
         icml_missing_title: "请填写论文标题。",
         icml_done: (name) => `LaTeX 源文件已生成：${name}。请在下方下载。`,
-        icml_result_warning: "不会自动识别摘要或引用，图片、表格、公式、分页、文本框、脚注、尾注及复杂格式可能遗漏或改变；标题、正文、参考文献和文件元数据的匿名性须自行检查。中文等非 ASCII 文字未必能正确显示，须配置合适的 TeX 引擎和字体，并逐字检查生成的 PDF。",
+        icml_result_warning: "可在 LaTeX 环境中继续编辑和编译。",
         icml_apple_hint: "iPhone／iPad：下载 ZIP 后，在 Safari 下载列表或“文件”App 中查找。",
         icml_style_fetch: "正在下载 ICML 官方样式…", icml_style_check: "正在校验 ICML 官方样式…", icml_style_cached: "已使用校验通过的本机样式缓存。",
         icml_style_unavailable: "无法下载或校验 ICML 样式，本次未生成工程；页面保留的上一份结果不变。请检查网络后重试。", icml_style_included_cache: "官方 2026 样式已加入，使用本机缓存。", icml_style_included_network: "官方 2026 样式已加入并缓存。", icml_style_included_uncached: "官方 2026 样式已加入，但未能缓存；下次可能需要联网。", icml_style_unknown: "无法确认 ZIP 是否包含官方样式；请检查文件或通过官网链接获取。", icml_style_included_unknown: "官方 2026 样式已加入，缓存状态未知。",
       });
       Object.assign(T.en, {
         format_icml: "ICML 2026 · LaTeX",
-        format_note_icml: "Create a LaTeX source ZIP for anonymous review. The official 2026 style is downloaded and verified on first use; once cached, it can be used offline. Review the title, body, references and file metadata for identifying information.",
-        icml_preview_title: "ICML LaTeX source", icml_preview: "The download contains editable LaTeX and instructions, not a rendered PDF. Text is reconstructed without automatic abstract or citation recognition; images, tables, formulas, pagination, text boxes, footnotes, endnotes and complex formatting require manual work. Chinese and other non-ASCII characters may not display correctly; configure a suitable TeX engine and fonts, then check every character in the generated PDF. Verify the target year and anonymity requirements.", icml_official_link: "Download the official ICML 2026 style ZIP (opens in a new tab)",
+        format_note_icml: "Create an ICML 2026 LaTeX project with the official style included. The cached style can be reused offline.",
+        icml_preview_title: "ICML LaTeX source", icml_preview: "Create a ZIP with editable LaTeX source, the official ICML 2026 style and instructions. Continue editing and compile it in a LaTeX environment.", icml_official_link: "Download the official ICML 2026 style ZIP (opens in a new tab)",
         icml_convert: "Generate LaTeX source", icml_blank: "Create a blank LaTeX template", icml_download: "Download LaTeX ZIP",
         icml_details: (size) => `LaTeX ZIP · ${size}`, icml_working: "Generating LaTeX source locally…",
         icml_missing_title: "Please enter the paper title.",
         icml_done: (name) => `LaTeX source is ready: ${name}. Download it below.`,
-        icml_result_warning: "Abstracts and citations are not automatically recognized; images, tables, formulas, pagination, text boxes, footnotes, endnotes and complex formatting may be omitted or changed. Review the title, body, references and file metadata for identifying information. Chinese and other non-ASCII characters may not display correctly; configure a suitable TeX engine and fonts, then check every character in the generated PDF.",
+        icml_result_warning: "Continue editing and compile the project in a LaTeX environment.",
         icml_apple_hint: "iPhone / iPad: find the ZIP in Safari Downloads or the Files app.",
         icml_style_fetch: "Downloading the official ICML style…", icml_style_check: "Verifying the official ICML style…", icml_style_cached: "Using the verified local style cache.",
         icml_style_unavailable: "The ICML style could not be downloaded or verified; no project was generated this time. Any prior result remains unchanged. Check your connection and retry.", icml_style_included_cache: "The official 2026 style is included from the local cache.", icml_style_included_network: "The official 2026 style is included and cached.", icml_style_included_uncached: "The official 2026 style is included, but could not be cached; a connection may be needed next time.", icml_style_unknown: "Could not confirm that the ZIP includes the official style; check its files or use the official link.", icml_style_included_unknown: "The official 2026 style is included; cache status is unknown.",
       });
       Object.assign(T.es, {
         format_icml: "ICML 2026 · LaTeX",
-        format_note_icml: "Crea un ZIP LaTeX para revisión anónima. El estilo oficial de 2026 se descarga y verifica al usarlo por primera vez; una vez en caché, puede usarse sin conexión. Revisa el título, el texto, las referencias y los metadatos para eliminar datos identificativos.",
-        icml_preview_title: "Código fuente ICML LaTeX", icml_preview: "La descarga contiene LaTeX editable e instrucciones, no un PDF renderizado. El texto se reconstruye sin identificar automáticamente el resumen ni las citas; imágenes, tablas, fórmulas, paginación, cuadros de texto, notas al pie, notas finales y formato complejo requieren revisión manual. El chino y otros caracteres no ASCII pueden no mostrarse correctamente; configura un motor TeX y fuentes adecuados y comprueba cada carácter del PDF generado. Comprueba el año y el anonimato.", icml_official_link: "Descargar el ZIP de estilos oficial de ICML 2026 (abre una pestaña nueva)",
+        format_note_icml: "Crea un proyecto LaTeX para ICML 2026 con el estilo oficial incluido. Puedes reutilizar el estilo guardado sin conexión.",
+        icml_preview_title: "Código fuente ICML LaTeX", icml_preview: "Crea un ZIP con código LaTeX editable, el estilo oficial de ICML 2026 e instrucciones. Puedes seguir editando y compilarlo en un entorno LaTeX.", icml_official_link: "Descargar el ZIP de estilos oficial de ICML 2026 (abre una pestaña nueva)",
         icml_convert: "Generar código LaTeX", icml_blank: "Crear plantilla LaTeX vacía", icml_download: "Descargar ZIP LaTeX",
         icml_details: (size) => `ZIP LaTeX · ${size}`, icml_working: "Generando código LaTeX localmente…",
         icml_missing_title: "Escribe el título del trabajo.",
         icml_done: (name) => `Código LaTeX preparado: ${name}. Descárgalo abajo.`,
-        icml_result_warning: "No se identifican automáticamente el resumen ni las citas; imágenes, tablas, fórmulas, paginación, cuadros de texto, notas al pie, notas finales y formato complejo pueden omitirse o cambiar. Revisa el anonimato del título, texto, referencias y metadatos. El chino y otros caracteres no ASCII pueden no mostrarse correctamente; configura un motor TeX y fuentes adecuados y comprueba cada carácter del PDF generado.",
+        icml_result_warning: "Puedes seguir editando y compilar el proyecto en un entorno LaTeX.",
         icml_apple_hint: "iPhone / iPad: busca el ZIP en Descargas de Safari o en Archivos.",
         icml_style_fetch: "Descargando el estilo oficial de ICML…", icml_style_check: "Verificando el estilo oficial de ICML…", icml_style_cached: "Se usa el estilo local verificado en caché.",
         icml_style_unavailable: "No se pudo descargar o verificar el estilo ICML; esta vez no se generó el proyecto y el resultado anterior permanece sin cambios. Comprueba la conexión y vuelve a intentarlo.", icml_style_included_cache: "El estilo oficial de 2026 está incluido desde la caché local.", icml_style_included_network: "El estilo oficial de 2026 está incluido y guardado en caché.", icml_style_included_uncached: "El estilo oficial de 2026 está incluido, pero no se pudo guardar en caché; la próxima vez podría requerirse conexión.", icml_style_unknown: "No se pudo confirmar que el ZIP incluya el estilo oficial; comprueba los archivos o usa el enlace oficial.", icml_style_included_unknown: "El estilo oficial de 2026 está incluido; se desconoce el estado de la caché.",
@@ -3392,6 +3415,7 @@
       }
       function render() {
         document.documentElement.lang = LANGUAGE_LOCALES[lang] || "en";
+        if (typeof window !== "undefined") window.FormCapyBAELab?.render(lang);
         document.title = t("page_title");
         $("file-converter-nav").hidden = transport?.kind !== "browser";
         $("format-icml").hidden = transport?.kind !== "browser";

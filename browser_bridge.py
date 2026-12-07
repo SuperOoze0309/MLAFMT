@@ -569,7 +569,8 @@ def _file_convert(request, workdir):
         raise RequestError("unsupported")
     _check_limits(path)
     try:
-        result = convert_document(_read(path), request["file_name"], "docx")
+        result = convert_document(_read(path), request["file_name"], "docx",
+                                  ocr_pages=request.get("ocr_pages"))
     except ConversionError as error:
         raise RequestError(error.code, error.detail) from error
     return _metadata({

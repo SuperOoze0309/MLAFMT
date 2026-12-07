@@ -8,11 +8,12 @@ from io import BytesIO
 from test_document_conversion import pdf_bytes, docx_bytes
 
 
-def convert(pdf, name="fictional.pdf", target="docx"):
+def convert(pdf, name="fictional.pdf", target="docx", ocr_pages=None):
     start = json.loads(browser_bridge.begin(name))
     Path(start["input_path"]).write_bytes(pdf)
     metadata, result = browser_bridge.finish(json.dumps({
         "kind": "file_convert", "file_name": name, "target_format": target,
+        "ocr_pages": ocr_pages,
     }), start["workdir"])
     assert not Path(start["workdir"]).exists(), "MEMFS work directory is always removed"
     return json.loads(metadata), result
@@ -31,6 +32,26 @@ def test_scan_and_encryption_codes_survive_bridge_and_cleanup():
                            (pdf_bytes(("Secret",), encrypted=True), "encrypted_document")):
         metadata, result = convert(data)
         assert metadata["error"] == expected and not result
+
+
+def test_mixed_pdf_uses_ocr_only_for_empty_text_pages():
+    metadata, result = convert(pdf_bytes(("Native text", "", "Last page")),
+                               ocr_pages={"1": "Wrong replacement", "2": "扫描 recognition"})
+    assert metadata["ok"]
+    assert "pdf_ocr_reconstructed" in metadata["conversion_warnings"]
+    text = "\n".join(p.text for p in Document(BytesIO(result)).paragraphs)
+    assert text.index("Native text") < text.index("扫描 recognition") < text.index("Last page")
+    assert "Wrong replacement" not in text
+
+
+def test_scan_ocr_input_validation_and_no_empty_result():
+    for pages, error in (({"0": "text"}, "invalid_options"),
+                         ({"01": "text"}, "invalid_options"),
+                         ({"2": "text"}, "invalid_options"),
+                         ({"1": 42}, "invalid_options"),
+                         ({"1": " "}, "pdf_needs_ocr")):
+        metadata, result = convert(pdf_bytes(("",)), ocr_pages=pages)
+        assert metadata["error"] == error and not result
 
 
 def test_browser_bridge_cannot_start_a_native_office_process():

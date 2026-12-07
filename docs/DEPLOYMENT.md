@@ -1,6 +1,14 @@
 # FormCapy web deployment
 
-## Current public website — v2.15.0
+## Current public website — v2.16.0
+
+On December 6, 2026 (America/Los_Angeles), Cloudflare deployed version
+`20d230f8-da44-47ca-bde4-dd1348dabfdc` at 100% traffic. The release adds local
+OCR with upstream author credits and expands the English → BAE converter.
+It also simplifies the ICML, conversion and template sharing copy. See the
+[v2.16.0 verification record](TESTING-v2.16.0.md).
+
+## Earlier public website — v2.15.0
 
 Cloudflare Worker version `d12ac416-c7e3-419c-89c6-69bcff6b07ee` is deployed
 at 100% traffic. This browser-local release adds sequential batch PDF/DOCX/DOC

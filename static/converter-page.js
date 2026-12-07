@@ -72,16 +72,22 @@
     });
   }
   const cancelled = () => Object.assign(new Error("cancelled"), { code: "cancelled" });
-  async function convertLocal({ file, targetFormat, signal, onStage }) {
+  async function convertLocal({ file, targetFormat, signal, onStage, ocrLanguage }) {
     const sequence = ++conversionSequence;
     activeStage = { sequence, callback: onStage };
     const progress = stage => { if (activeStage?.sequence === sequence) onStage?.(stage); };
     try {
       if (signal?.aborted) throw cancelled();
       if (file.name.toLowerCase().endsWith(".pdf")) {
+        let ocrPages = null;
+        if (ocrLanguage) {
+          if (!window.FormCapyOCR?.recognizePdf) throw Object.assign(new Error("ocr_unavailable"), { code: "ocr_unavailable" });
+          ocrPages = await window.FormCapyOCR.recognizePdf({ file, language: ocrLanguage, signal, onStage: progress });
+          if (signal?.aborted) throw cancelled();
+        }
         progress("extracting");
         const reconstructed = await transport.generate({
-          request: { kind: "file_convert", target_format: "docx" }, file, signal,
+          request: { kind: "file_convert", target_format: "docx", ...(ocrPages ? { ocr_pages: ocrPages } : {}) }, file, signal,
         });
         if (signal?.aborted) throw cancelled();
         if (targetFormat === "docx") return {

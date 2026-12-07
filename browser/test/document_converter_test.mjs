@@ -88,8 +88,7 @@ test("mounting, opening and choosing a file do not start the engine or read byte
   await ui.file();
   assert.equal(ui.requests.length, 0);
   assert.equal(ui.find("convert").disabled, false);
-  assert.match(ui.find("engine-notice").textContent, /hundreds of MB/);
-  assert.match(ui.find("engine-notice").textContent, /1 GiB/);
+  assert.match(ui.find("engine-notice").textContent, /local components, downloaded on first use/);
   assert.match(ui.mount.textContent, /stay in your browser/);
 });
 
@@ -135,20 +134,19 @@ test("PDF reconstruction and actual backend warnings are explained before downlo
   const ui = setup({ convert: async () => ({ blob: new Blob(["docx"]), name: "result.docx", warnings: ["pdf_text_reconstruction", "pdf_images_omitted", "pdf_blank_pages"] }) });
   await ui.file("source.pdf"); await ui.find("convert").click();
   assert.equal(ui.find("warnings").children.length, 3);
-  assert.match(ui.find("warnings").textContent, /Images, pages and tables may change or be lost/);
-  assert.match(ui.find("warnings").textContent, /Some or all PDF images could not be retained/);
+  assert.match(ui.find("warnings").textContent, /converted to editable content/);
+  assert.match(ui.find("warnings").textContent, /Some PDF images could not be converted/);
   assert.match(ui.find("warnings").textContent, /no extractable text/);
-  for (const [language, limitation, warning, review] of [
-    ["en", /change or omit images and complex layouts/, /Some or all PDF images could not be retained/, /hidden or cropped.*before sharing/i],
-    ["zh", /图片和复杂版式可能改变或丢失/, /部分或全部图片未能保留/, /隐藏或裁掉.*分享前/],
-    ["es", /pueden cambiar o perderse imágenes/, /algunas o todas las imágenes del PDF/, /oculto o recortado.*antes de compartir/],
+  for (const [language, limitation, warning, reconstruction] of [
+    ["en", /editable Word document/, /Some PDF images could not be converted/, /converted to editable content/],
+    ["zh", /可编辑的 Word 文档/, /部分 PDF 图片未能转换/, /转换为可编辑内容/],
+    ["es", /documento Word editable/, /imágenes del PDF no se pudieron convertir/, /contenido editable/],
   ]) {
     ui.locale(language);
     assert.match(ui.find("limitations").textContent, limitation);
     assert.match(ui.find("limitations").textContent, /OCR/);
     assert.match(ui.find("warnings").textContent, warning);
-    assert.match(ui.find("limitations").textContent, review);
-    assert.match(ui.find("warnings").textContent, review);
+    assert.match(ui.find("warnings").textContent, reconstruction);
   }
 });
 
@@ -300,7 +298,7 @@ test("batch handles mixed formats, failure, warnings, ZIP and releases results o
   const rows = ui.find("batch-list").children;
   assert.equal(rows[0].children.find(child => child.tagName === "A").download, "same.pdf");
   assert.equal(rows[3].children.find(child => child.tagName === "A").download, "same (2).pdf");
-  assert.match(rows[0].textContent, /pagination and layout/);
+  assert.match(rows[0].textContent, /converted to the selected format/);
   ui.locale("zh");
   assert.match(ui.find("batch-list").textContent, /已跳过/);
   ui.locale("es"); assert.match(ui.find("batch-list").textContent, /Omitido/);
@@ -366,4 +364,48 @@ test("a uniform batch defaults to a different output format", async () => {
   await ui.files([{name:"one.pdf"}, {name:"two.pdf"}]);
   assert.deepEqual(ui.find("target").children.map(option => option.value), ["docx", "doc"]);
   assert.equal(ui.instance.state().targetFormat, "docx");
+});
+
+test("OCR is opt-in, credits authors, forwards language and invalidates old downloads", async () => {
+  const ui = setup({convert: async () => ({blob: new Blob(["text"]), name: "scan.docx", warnings: ["pdf_ocr_reconstructed"]})});
+  await ui.file("scan.pdf");
+  assert.equal(ui.find("ocr-panel").hidden, false);
+  assert.equal(ui.find("ocr-language").disabled, true);
+  assert.match(ui.find("ocr-credits").textContent, /Kevin Kwok.*Guillermo Webster.*Jerome Wu/);
+  assert.equal(ui.find("ocr-project").href, "https://github.com/naptha/tesseract.js");
+  assert.equal(ui.find("ocr-core-project").href, "https://github.com/tesseract-ocr/tesseract");
+  assert.equal(ui.find("ocr-pdf-project").href, "https://github.com/mozilla/pdf.js");
+  await ui.find("convert").click();
+  assert.equal(ui.requests[0].ocrLanguage, null);
+  ui.find("ocr-enabled").checked = true; await ui.find("ocr-enabled").dispatch("change");
+  assert.equal(ui.find("ocr-language").disabled, false);
+  assert.equal(ui.find("download").hidden, true);
+  ui.find("ocr-language").value = "eng+chi_sim";
+  await ui.find("ocr-language").dispatch("change");
+  await ui.find("convert").click();
+  assert.equal(ui.requests[1].ocrLanguage, "eng+chi_sim");
+  assert.match(ui.find("warnings").textContent, /recognized using local OCR/);
+  ui.locale("zh"); assert.match(ui.find("ocr-credits").textContent, /开源项目与作者/);
+  ui.locale("es"); assert.match(ui.find("ocr-credits").textContent, /autores/);
+  await ui.file("ordinary.docx");
+  assert.equal(ui.find("ocr-panel").hidden, true);
+  await ui.find("convert").click();
+  assert.equal(ui.requests[2].ocrLanguage, null);
+});
+
+test("OCR configuration applies only to PDF items in mixed batches and cannot change while busy", async () => {
+  const gate = deferred();
+  const ui = setup({convert: request => request.file.name === "scan.pdf" ? gate.promise : Promise.resolve({blob: new Blob(["ok"]), name: "output.docx"})});
+  await ui.files([{name:"scan.pdf"}, {name:"other.doc"}]);
+  ui.find("target").value = "docx"; await ui.find("target").dispatch("change");
+  ui.find("ocr-enabled").checked = true; await ui.find("ocr-enabled").dispatch("change");
+  ui.find("ocr-language").value = "chi_sim"; await ui.find("ocr-language").dispatch("change");
+  const running = ui.find("convert").click();
+  assert.equal(ui.find("ocr-enabled").disabled, true);
+  assert.equal(ui.find("ocr-language").disabled, true);
+  gate.resolve({blob: new Blob(["ok"]), name: "scan.docx"});
+  await running;
+  assert.equal(ui.requests[0].ocrLanguage, "chi_sim");
+  assert.equal(ui.requests[1].ocrLanguage, null);
+  assert.equal(ui.find("ocr-enabled").disabled, false);
 });
