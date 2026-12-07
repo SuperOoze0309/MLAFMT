@@ -1,0 +1,15 @@
+/* Match the existing paper palette without changing global controls. */
+.bae-lab { margin: -10px 0 28px; color: var(--ink); font-size: 14px; }
+.bae-lab > summary { width: fit-content; cursor: pointer; padding: 6px 3px; color: var(--accent-dark); font-weight: 650; }
+.bae-lab .bae-panel { max-width: 620px; padding: 16px; margin-top: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+.bae-lab .bae-panel p { margin: 0 0 10px; }
+.bae-lab .bae-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.bae-lab label { display: block; margin-bottom: 6px; font-weight: 650; }
+.bae-lab textarea { display: block; min-height: 72px; margin: 0 0 8px; width: 100%; resize: vertical; background: var(--bg); color: var(--ink); }
+.bae-lab .bae-examples button { min-height: 36px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 5px 11px; font-size: 13px; }
+.bae-lab [data-bae-output] { display: block; margin: 12px 0 5px; font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.bae-lab [data-bae-output][hidden] { display: none; }
+.bae-lab [data-bae-note] { display: block; color: var(--muted); }
+.bae-lab .bae-sources { margin: 12px 0 0 !important; font-size: 12px; }
+.bae-lab .bae-sources a { color: var(--accent-dark); }
+

@@ -55,7 +55,7 @@ STATIC_ASSETS = (
     "citation-doi-batch.js", "citation-export.js", "citation-engine.js",
     "citation-assistant.js", "citation-assistant.css",
     "local-office.js", "batch-converter.js", "document-converter.js", "document-converter.css",
-    "converter-page.js", "converter-page.css",
+    "converter-page.js", "converter-page.css", "bae-lab.js", "bae-lab.css",
 )
 MAX_FILE_SIZE = 20 * 1024 * 1024
 MAX_DOCX_EXPANDED = 80 * 1024 * 1024

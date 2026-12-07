@@ -10,6 +10,7 @@
     <meta name="formcapy-version" content="{{ version }}" />
     <meta name="formcapy-offline" content="false" />
     <link rel="stylesheet" href="static/citation-assistant.css" />
+    <link rel="stylesheet" href="static/bae-lab.css" />
     <title>FormCapy · Paper Formatter</title>
     <link rel="icon" type="image/png" sizes="64x64" href="static/capybara-64.png" />
     <style>
@@ -1712,6 +1713,29 @@
           <a href="THIRD-PARTY-NOTICES.txt" data-t="third_party_notices">Third-party licenses</a>
         </p>
       </footer>
+      <details class="bae-lab" id="bae-lab" lang="en" hidden>
+        <summary>BAE Grammar Lab</summary>
+        <div class="bae-panel">
+          <p>Type a sentence to try three grammar patterns in Black American English. Your text stays in this browser.</p>
+          <div class="bae-examples" aria-label="Example sentences">
+            <button type="button" data-bae-example="She usually works late.">Habitual be</button>
+            <button type="button" data-bae-example="They have been living here for years.">Stressed BIN</button>
+            <button type="button" data-bae-example="I didn't see anything.">Negative concord</button>
+          </div>
+          <form>
+            <label for="bae-input">English sentence</label>
+            <textarea id="bae-input" maxlength="240" placeholder="She usually works late."></textarea>
+            <button type="submit">Try a BAE version</button>
+          </form>
+          <div role="status">
+            <output for="bae-input" data-bae-output hidden></output>
+            <span data-bae-note></span>
+          </div>
+          <p class="bae-sources">Read more: <a href="https://ygdp.yale.edu/phenomena/invariant-be">Habitual be</a>,
+            <a href="https://ygdp.yale.edu/phenomena/stressed-bin-been">stressed BIN</a>,
+            <a href="https://ygdp.yale.edu/phenomena/negative-concord">negative concord</a>.</p>
+        </div>
+      </details>
     </div>
     <dialog id="adv" aria-labelledby="adv-title">
       <div class="dialog-content">
@@ -1849,6 +1873,7 @@
     <script src="static/template-share.js"></script>
     <script src="static/template-sharing-ui.js"></script>
     <script src="static/update-notice.js"></script>
+    <script src="static/bae-lab.js"></script>
     <script src="static/citation-library.js"></script>
     <script src="static/citation-import.js"></script>
     <script src="static/citation-lookup.js"></script>
