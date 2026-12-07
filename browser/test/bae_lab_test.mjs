@@ -15,6 +15,7 @@ for (const [input, text, rule] of [
   ["She’s been working here for a long time!", "She BIN working here!", "bin"],
   ["I didn't see anything.", "I didn't see nothing.", "negative"],
   ["They don't know anyone here.", "They don't know no one here.", "negative"],
+  ["I didn't tell anybody about it.", "I didn't tell nobody about it.", "negative"],
   ["She does not have any money.", "She doesn't have no money.", "negative"],
   ["He don't know anyone.", "He don't know no one.", "negative"],
   ["I am about to leave.", "I finna leave.", "finna"],
@@ -37,11 +38,29 @@ for (const [input, text, rule] of [
   ["The kids are about to eat.", "The kids finna eat.", "finna"],
   ["My dad’s already finished his work.", "My dad done finished his work.", "done"],
   ["Our teacher is ready right now.", "Our teacher ready right now.", "copula"],
+  ["She is working late right now.", "She working late right now.", "copula"],
+  ["Are you coming to the party?", "You coming to the party?", "copula"],
+  ["Where are they going?", "Where they going?", "copula"],
+  ["Is your brother still working?", "Your brother still working?", "copula"],
+  ["Does she usually come home late?", "Do she be coming home late?", "habitual"],
+  ["My sister always cooks dinner.", "My sister always be cooking dinner.", "habitual"],
+  ["I can't find anything.", "I can't find nothing.", "negative"],
+  ["She won't talk to anyone.", "She won't talk to no one.", "negative"],
+  ["She isn't doing anything.", "She ain't doing nothing.", "negative"],
+  ["I don't ever go there.", "I don't never go there.", "negative"],
+  ["I'm going to call you tomorrow.", "I'ma call you tomorrow.", "future"],
+  ["She's going to call you tomorrow.", "She gon call you tomorrow.", "future"],
+  ["I'm not ready.", "I ain't ready.", "aint"],
+  ["She likes coffee.", "She like coffee.", "agreement"],
 ]) {
   assert.equal(translate(input)?.text, text, input);
   assert.equal(translate(input)?.rule, rule, input);
 }
-for (const input of ["", "She is working late right now.", "She worked late yesterday.",
+assert.doesNotMatch(translate("She's going to school tomorrow.")?.text ?? "", /\b(?:gon|finna)\b/i,
+  "A literal destination does not trigger the future rule");
+assert.equal(translate("She's going to work tomorrow.")?.text, "She going to work tomorrow.");
+
+for (const input of ["", "She worked late yesterday.",
   "She usually works because she enjoys it.", "He has been working here for a day.",
   "I don't see nobody.", "Do you see anything?", "I usually work. She does not.",
   "I didn't see anyone or anything.", "She have already finished her homework.",
@@ -53,6 +72,13 @@ for (const input of ["", "She is working late right now.", "She worked late yest
   "The children usually works late.", "My friend are usually tired.",
   "The kids has already finished.", "My sister do not see anyone.",
   "My dad was usually at home.", "The kids are usually at home because school is closed.",
+  "I am working late right now.", "It is raining.", "They were waiting outside.",
+  "Who is coming?", "I know where they are.", "Are you?", "Is they coming?",
+  "Can you find anything?", "I didn't know anyone was home.",
+  "I don't know any people are waiting.", "I didn't know anyone liked coffee.",
+  "I don't know any children play here.",
+  "I hardly ever go there.", "I don't think she ever goes there.",
+  "I likes coffee.", "She reads this.", "She liked coffee yesterday.",
   "<img src=x onerror=alert(1)>", "a".repeat(241)]) {
   assert.equal(translate(input), null, input);
 }
@@ -64,7 +90,8 @@ function node(properties = {}) {
 const textarea = node(), form = node(), output = node({hidden:true}), note = node();
 const fields = {"textarea":textarea,"form":form,"[data-bae-output]":output,"[data-bae-note]":note};
 for (const name of ["title","intro","label","submit","result-title","source-intro"]) fields[`[data-bae-${name}]`] = node();
-for (const name of ["habitual","bin","negative","finna","done","copula"]) fields[`[data-bae-source="${name}"]`] = node();
+const template = readFileSync(new URL("../../templates/index.html", import.meta.url), "utf8");
+for (const [attribute] of template.matchAll(/data-bae-source="[^"]+"/g)) fields[`[${attribute}]`] = node();
 const lab = node({hidden:true,querySelector:selector=>fields[selector]});
 const source = readFileSync(new URL("../../static/bae-lab.js", import.meta.url), "utf8");
 const doc = {getElementById:()=>lab, querySelector:()=>({content:"browser"})};
@@ -96,6 +123,21 @@ assert.equal(prevented,true);
 assert.match(note.textContent,/未匹配/);
 win.FormCapyBAELab.render("en");
 assert.match(note.textContent,/No matching pattern/);
+
+textarea.value = "I'm not ready.";
+form.listen.submit({preventDefault(){}});
+const localizedNotes = [];
+for (const locale of ["en", "zh", "es"]) {
+  win.FormCapyBAELab.render(locale);
+  assert.equal(output.textContent, "I ain't ready.");
+  assert.equal(output.hidden, false);
+  assert.match(note.textContent, /ain['’]t/i);
+  assert.match(fields['[data-bae-source="aint"]'].textContent, /ain['’]t/i);
+  assert.ok(fields['[data-bae-source="future"]'].textContent.trim());
+  assert.ok(fields['[data-bae-source="agreement"]'].textContent.trim());
+  localizedNotes.push(note.textContent);
+}
+assert.equal(new Set(localizedNotes).size, 3, "Each UI language explains the new rule separately");
 lab.hidden = true;
 runInNewContext(source,{document:{...doc,querySelector:()=>({content:"native"})}});
 assert.equal(lab.hidden,true);
